@@ -11,6 +11,9 @@ class ModulePlugin
     public const PACKAGE_NAME = 'loki-checkout/magento2-dotdigitalgroup-sms';
     public const UNKNOWN_VERSION = 'unknown';
 
+    /**
+     * @param string $packageName
+     */
     public function __construct(
         private readonly string $packageName = self::PACKAGE_NAME
     ) {
@@ -35,6 +38,11 @@ class ModulePlugin
         ];
     }
 
+    /**
+     * Get the installed version of this package
+     *
+     * @return string
+     */
     private function getVersion(): string
     {
         if (false === InstalledVersions::isInstalled($this->packageName)) {
