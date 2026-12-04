@@ -20,6 +20,7 @@ class ModuleTest extends TestCase
             'LokiCheckout_DotdigitalgroupSms',
             'LokiCheckout_Core',
             'Dotdigitalgroup_Email',
+            'Dotdigitalgroup_Sms',
         ];
 
         foreach ($moduleNames as $moduleName) {
