@@ -62,6 +62,12 @@ class LayoutTest extends TestCase
         );
     }
 
+    public function testDotdigitalTelephoneInputIsRemovedFromTheCheckout(): void
+    {
+        $removals = $this->getLayoutXml()->xpath('//referenceBlock[@name="international.telephone.input"][@remove="true"]');
+        $this->assertNotEmpty($removals);
+    }
+
     private function getLayoutXml(): SimpleXMLElement
     {
         $update = $this->om()->get(LayoutFactory::class)->create()->getUpdate();
