@@ -56,9 +56,21 @@
         "Magento_Wishlist",
         "Yireo_CspUtilities"
     ],
-    "components": [],
+    "components": [
+        "loki-checkout.billing.address.country_id",
+        "loki-checkout.billing.address.select",
+        "loki-checkout.dotdigital-sms.marketing-consent",
+        "loki-checkout.dotdigital-sms.marketing-telephone",
+        "loki-checkout.dotdigital-sms.transactional-consent",
+        "loki-checkout.shipping.address.country_id",
+        "loki-checkout.shipping.address.select"
+    ],
     "config": [],
-    "tests": [],
+    "tests": {
+        "unit": 32,
+        "integration": 33,
+        "functional": 1
+    },
     "module_name": "LokiCheckout_DotdigitalgroupSms",
     "composer_name": "loki-checkout/magento2-dotdigitalgroup-sms",
     "sequence": [
