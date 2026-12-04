@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<components xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Loki_Components:etc/loki_components.xsd">
+    <component
+        name="loki-checkout.dotdigital-sms.transactional-consent"
+        context="LokiCheckout\DotdigitalgroupSms\Component\Checkout\Sms\SmsConsentContext"
+        viewModel="LokiCheckout\DotdigitalgroupSms\Component\Checkout\Sms\TransactionalConsent\TransactionalConsentViewModel"
+        repository="LokiCheckout\DotdigitalgroupSms\Component\Checkout\Sms\TransactionalConsent\TransactionalConsentRepository"
+    />
+
+    <component
+        name="loki-checkout.dotdigital-sms.marketing-consent"
+        context="LokiCheckout\DotdigitalgroupSms\Component\Checkout\Sms\SmsConsentContext"
+        viewModel="LokiCheckout\DotdigitalgroupSms\Component\Checkout\Sms\MarketingConsent\MarketingConsentViewModel"
+        repository="LokiCheckout\DotdigitalgroupSms\Component\Checkout\Sms\MarketingConsent\MarketingConsentRepository">
+        <target name="loki-checkout.dotdigital-sms.marketing-telephone"/>
+    </component>
+
+    <component
+        name="loki-checkout.dotdigital-sms.marketing-telephone"
+        context="LokiCheckout\DotdigitalgroupSms\Component\Checkout\Sms\SmsConsentContext"
+        viewModel="LokiCheckout\DotdigitalgroupSms\Component\Checkout\Sms\MarketingTelephone\MarketingTelephoneViewModel"
+        repository="LokiCheckout\DotdigitalgroupSms\Component\Checkout\Sms\MarketingTelephone\MarketingTelephoneRepository">
+        <validator name="dotdigital_sms_mobile_number"/>
+    </component>
+
+    <component name="loki-checkout.shipping.address.country_id">
+        <target name="loki-checkout.dotdigital-sms.transactional-consent"/>
+    </component>
+
+    <component name="loki-checkout.billing.address.country_id">
+        <target name="loki-checkout.dotdigital-sms.transactional-consent"/>
+    </component>
+
+    <component name="loki-checkout.shipping.address.select">
+        <target name="loki-checkout.dotdigital-sms.transactional-consent"/>
+        <target name="loki-checkout.dotdigital-sms.marketing-consent"/>
+        <target name="loki-checkout.dotdigital-sms.marketing-telephone"/>
+    </component>
+
+    <component name="loki-checkout.billing.address.select">
+        <target name="loki-checkout.dotdigital-sms.transactional-consent"/>
+        <target name="loki-checkout.dotdigital-sms.marketing-consent"/>
+        <target name="loki-checkout.dotdigital-sms.marketing-telephone"/>
+    </component>
+</components>

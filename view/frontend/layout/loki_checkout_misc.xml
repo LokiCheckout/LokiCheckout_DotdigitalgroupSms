@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:View/Layout:etc/page_configuration.xsd">
+    <body>
+        <move element="loki-checkout.dotdigital-sms.transactional-consent" destination="loki-checkout.sidebar.other" as="dotdigital-sms-transactional-consent" after="newsletter"/>
+        <move element="loki-checkout.dotdigital-sms.marketing-consent" destination="loki-checkout.sidebar.other" as="dotdigital-sms-marketing-consent" after="dotdigital-sms-transactional-consent"/>
+        <move element="loki-checkout.dotdigital-sms.marketing-telephone" destination="loki-checkout.sidebar.other" as="dotdigital-sms-marketing-telephone" after="dotdigital-sms-marketing-consent"/>
+    </body>
+</page>

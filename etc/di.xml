@@ -11,4 +11,38 @@
     <type name="Dotdigitalgroup\Email\Model\Connector\Module">
         <plugin name="loki_checkout_dotdigitalgroup_sms" type="LokiCheckout\DotdigitalgroupSms\Plugin\ModulePlugin" sortOrder="10"/>
     </type>
+
+    <type name="LokiCheckout\DotdigitalgroupSms\Config\SmsConsentConfig">
+        <arguments>
+            <argument name="configuration" xsi:type="object">Dotdigitalgroup\Sms\Model\Config\Configuration\Proxy</argument>
+        </arguments>
+    </type>
+
+    <type name="LokiCheckout\DotdigitalgroupSms\Component\Checkout\Sms\SmsConsentContext">
+        <arguments>
+            <argument name="parentContexts" xsi:type="array">
+                <item name="checkout" xsi:type="object">LokiCheckout\Core\Component\Base\Generic\CheckoutContext</item>
+            </argument>
+            <argument name="dependencies" xsi:type="array">
+                <item name="smsConsentConfig" xsi:type="object">LokiCheckout\DotdigitalgroupSms\Config\SmsConsentConfig\Proxy</item>
+                <item name="consentVisibility" xsi:type="object">LokiCheckout\DotdigitalgroupSms\Model\ConsentVisibility\Proxy</item>
+                <item name="smsConsentSession" xsi:type="object">LokiCheckout\DotdigitalgroupSms\Model\SmsConsentSession\Proxy</item>
+                <item name="marketingConsent" xsi:type="object">Dotdigitalgroup\Sms\ViewModel\Customer\Account\MarketingConsent\Proxy</item>
+            </argument>
+        </arguments>
+    </type>
+
+    <type name="LokiCheckout\DotdigitalgroupSms\Model\SmsConsentSession">
+        <arguments>
+            <argument name="checkoutSession" xsi:type="object">Magento\Checkout\Model\Session\Proxy</argument>
+        </arguments>
+    </type>
+
+    <type name="Loki\Components\Validator\ValidatorRegistry">
+        <arguments>
+            <argument name="validators" xsi:type="array">
+                <item name="dotdigital_sms_mobile_number" xsi:type="object">LokiCheckout\DotdigitalgroupSms\Validator\MobileNumberValidator</item>
+            </argument>
+        </arguments>
+    </type>
 </config>
