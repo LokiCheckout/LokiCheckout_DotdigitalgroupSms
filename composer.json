@@ -10,9 +10,9 @@
     "require": {
         "dotdigital/dotdigital-magento2-extension": "^4.38",
         "dotdigital/dotdigital-magento2-extension-sms": "^3.2",
-        "loki-checkout/magento2-core": "^2.4",
+        "loki-checkout/magento2-core": "^2.8",
         "loki/magento2-components": "^2.5",
-        "loki/magento2-field-components": "^2.2",
+        "loki/magento2-field-components": "^2.2.48",
         "magento/framework": "^103.0",
         "php": ">=8.2 <8.6"
     },
