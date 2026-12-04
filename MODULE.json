@@ -64,7 +64,12 @@
     "sequence": [
         "Dotdigitalgroup_Email",
         "Dotdigitalgroup_Sms",
-        "LokiCheckout_Core"
+        "LokiCheckout_Core",
+        "Loki_Components",
+        "Loki_FieldComponents",
+        "Magento_Checkout",
+        "Magento_Quote",
+        "Magento_Store"
     ],
     "php_versions": [
         "8.2",
