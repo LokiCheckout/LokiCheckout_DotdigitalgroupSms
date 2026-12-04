@@ -77,6 +77,35 @@ async function dismissAdminPopups(page: Page) {
     }
 }
 
+export class SmsConsent {
+    static readonly TRANSACTIONAL_CONSENT = 'loki-checkout-dotdigital-sms-transactional-consent-field';
+    static readonly MARKETING_CONSENT = 'loki-checkout-dotdigital-sms-marketing-consent-field';
+    static readonly MARKETING_TELEPHONE = 'loki-checkout-dotdigital-sms-marketing-telephone-field';
+
+    constructor(private readonly page: Page) {
+    }
+
+    getTransactionalConsent(): Locator {
+        return this.page.locator('#' + SmsConsent.TRANSACTIONAL_CONSENT);
+    }
+
+    getMarketingConsent(): Locator {
+        return this.page.locator('#' + SmsConsent.MARKETING_CONSENT);
+    }
+
+    getMarketingTelephone(): Locator {
+        return this.page.locator('#' + SmsConsent.MARKETING_TELEPHONE);
+    }
+
+    getLabel(field: Locator): Locator {
+        return this.page.locator('label', {has: field});
+    }
+
+    getComponent(fieldId: string): Locator {
+        return this.page.locator('#' + fieldId.replace(/-field$/, ''));
+    }
+}
+
 export class DotdigitalDashboard {
     constructor(private readonly page: Page) {
     }
