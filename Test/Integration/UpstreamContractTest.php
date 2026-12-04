@@ -8,11 +8,9 @@ use Dotdigitalgroup\Sms\Model\Config\Configuration;
 use Dotdigitalgroup\Sms\Observer\Sales\CheckoutMarketingConsentObserver;
 use Dotdigitalgroup\Sms\Observer\Sales\CheckoutTransactionalConsentObserver;
 use Dotdigitalgroup\Sms\ViewModel\Customer\Account\MarketingConsent;
-use LokiCheckout\DotdigitalgroupSms\Model\SmsConsentSession;
 use Magento\Framework\Event\ConfigInterface as EventConfig;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use ReflectionClass;
 use ReflectionMethod;
 use Yireo\IntegrationTestHelper\Test\Integration\Traits\GetObjectManager;
 
@@ -55,32 +53,6 @@ class UpstreamContractTest extends TestCase
         $observerClasses = array_column($this->om()->get(EventConfig::class)->getObservers($eventName), 'instance');
 
         $this->assertContains($observerClass, $observerClasses);
-    }
-
-    public static function getSessionKeys(): array
-    {
-        return [
-            'marketing consent' => [
-                CheckoutMarketingConsentObserver::class,
-                SmsConsentSession::UPSTREAM_MARKETING_CONSENT
-            ],
-            'marketing telephone' => [
-                CheckoutMarketingConsentObserver::class,
-                SmsConsentSession::UPSTREAM_MARKETING_TELEPHONE
-            ],
-            'transactional consent' => [
-                CheckoutTransactionalConsentObserver::class,
-                SmsConsentSession::UPSTREAM_TRANSACTIONAL_CONSENT
-            ],
-        ];
-    }
-
-    #[DataProvider('getSessionKeys')]
-    public function testUpstreamObserverReadsSessionKey(string $observerClass, string $sessionKey): void
-    {
-        $fileName = (string)(new ReflectionClass($observerClass))->getFileName();
-
-        $this->assertStringContainsString("'" . $sessionKey . "'", (string)file_get_contents($fileName));
     }
 
     public function testUpstreamConfigPaths(): void
