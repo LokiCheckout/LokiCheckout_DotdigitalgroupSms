@@ -30,9 +30,6 @@ class ConsentVisibility
         }
 
         $countryId = strtolower((string)$this->getAddress($quote)->getCountryId());
-        if ($countryId === '') {
-            return false;
-        }
 
         return in_array($countryId, $this->config->getTransactionalConsentCountries($storeId), true);
     }

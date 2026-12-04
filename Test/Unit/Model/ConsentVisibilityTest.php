@@ -75,7 +75,7 @@ class ConsentVisibilityTest extends TestCase
     private function getQuote(bool $isVirtual, Address $shippingAddress, Address $billingAddress): Quote
     {
         $quote = $this->createMock(Quote::class);
-        $quote->method('getStoreId')->willReturn(3);
+        $quote->method('getStoreId')->willReturn('3');
         $quote->method('isVirtual')->willReturn($isVirtual);
         $quote->method('getShippingAddress')->willReturn($shippingAddress);
         $quote->method('getBillingAddress')->willReturn($billingAddress);
