@@ -36,4 +36,34 @@ class MobileNumber
 
         return (bool)preg_match($pattern, $this->normalize($number));
     }
+
+    /**
+     * Get the error message for an invalid mobile number
+     *
+     * @param bool $international
+     * @return string
+     */
+    public function getErrorMessage(bool $international): string
+    {
+        if ($international) {
+            return (string)__('Please enter a valid mobile number in international format, for example +14155550123.');
+        }
+
+        return (string)__('Please enter a valid mobile number with 7 to 15 digits, for example 2025550123.');
+    }
+
+    /**
+     * Get the instructions for entering a mobile number
+     *
+     * @param bool $international
+     * @return string
+     */
+    public function getHint(bool $international): string
+    {
+        if ($international) {
+            return (string)__('Include the country code, for example +14155550123.');
+        }
+
+        return '';
+    }
 }

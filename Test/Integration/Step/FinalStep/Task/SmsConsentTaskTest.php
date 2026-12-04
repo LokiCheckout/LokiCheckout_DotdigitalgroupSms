@@ -7,6 +7,8 @@ use Dotdigitalgroup\Sms\Model\Subscriber;
 use Loki\Components\Exception\RedirectException;
 use LokiCheckout\DotdigitalgroupSms\Config\SmsConsentConfig;
 use LokiCheckout\DotdigitalgroupSms\Model\SmsConsentSession;
+use LokiCheckout\DotdigitalgroupSms\Observer\ApplySmsConsentObserver;
+use LokiCheckout\DotdigitalgroupSms\Observer\ClearUpstreamSmsConsentObserver;
 use LokiCheckout\DotdigitalgroupSms\Step\FinalStep\Task\SmsConsentTask;
 use Magento\Catalog\Test\Fixture\Product as ProductFixture;
 use Magento\Checkout\Model\Session as CheckoutSession;
@@ -16,6 +18,8 @@ use Magento\Checkout\Test\Fixture\SetGuestEmail as SetGuestEmailFixture;
 use Magento\Checkout\Test\Fixture\SetPaymentMethod as SetPaymentMethodFixture;
 use Magento\Checkout\Test\Fixture\SetShippingAddress as SetShippingAddressFixture;
 use Magento\Framework\App\ResourceConnection;
+use Magento\Framework\Event;
+use Magento\Framework\Event\Observer;
 use Magento\Framework\Message\ManagerInterface as MessageManager;
 use Magento\Indexer\Test\Fixture\ScheduleMode;
 use Magento\Quote\Api\CartManagementInterface;
@@ -60,7 +64,7 @@ class SmsConsentTaskTest extends TestCase
     public function testTransactionalConsentIsRecordedOnTheOrder(): void
     {
         $this->prepareCart(self::US_ADDRESS);
-        $this->om()->get(SmsConsentSession::class)->setTransactionalConsent(true);
+        $this->om()->get(SmsConsentSession::class)->setTransactionalConsent($this->getQuoteId(), true);
 
         $orderId = $this->placeOrder();
 
@@ -84,7 +88,7 @@ class SmsConsentTaskTest extends TestCase
     public function testTransactionalConsentIsNotRecordedForCountriesWithoutConsent(): void
     {
         $this->prepareCart(self::NL_ADDRESS);
-        $this->om()->get(SmsConsentSession::class)->setTransactionalConsent(true);
+        $this->om()->get(SmsConsentSession::class)->setTransactionalConsent($this->getQuoteId(), true);
 
         $orderId = $this->placeOrder();
 
@@ -97,7 +101,7 @@ class SmsConsentTaskTest extends TestCase
     public function testTransactionalConsentIsNotRecordedWhenDisabled(): void
     {
         $this->prepareCart(self::US_ADDRESS);
-        $this->om()->get(SmsConsentSession::class)->setTransactionalConsent(true);
+        $this->om()->get(SmsConsentSession::class)->setTransactionalConsent($this->getQuoteId(), true);
 
         $orderId = $this->placeOrder();
 
@@ -113,8 +117,8 @@ class SmsConsentTaskTest extends TestCase
     {
         $this->prepareCart(self::NL_ADDRESS);
         $session = $this->om()->get(SmsConsentSession::class);
-        $session->setMarketingConsent(true);
-        $session->setMarketingTelephone('0031 6 1234 5678');
+        $session->setMarketingConsent($this->getQuoteId(), true);
+        $session->setMarketingTelephone($this->getQuoteId(), '0031 6 1234 5678');
 
         $orderId = $this->placeOrder();
 
@@ -132,8 +136,8 @@ class SmsConsentTaskTest extends TestCase
     {
         $this->prepareCart(self::NL_ADDRESS);
         $session = $this->om()->get(SmsConsentSession::class);
-        $session->setMarketingConsent(false);
-        $session->setMarketingTelephone('+31612345678');
+        $session->setMarketingConsent($this->getQuoteId(), false);
+        $session->setMarketingTelephone($this->getQuoteId(), '+31612345678');
         $this->om()->get(CheckoutSession::class)
             ->setData(SmsConsentSession::UPSTREAM_MARKETING_TELEPHONE, '+31612345678');
 
@@ -150,8 +154,8 @@ class SmsConsentTaskTest extends TestCase
     {
         $this->prepareCart(self::NL_ADDRESS);
         $session = $this->om()->get(SmsConsentSession::class);
-        $session->setMarketingConsent(true);
-        $session->setMarketingTelephone('+31612345678');
+        $session->setMarketingConsent($this->getQuoteId(), true);
+        $session->setMarketingTelephone($this->getQuoteId(), '+31612345678');
 
         $orderId = $this->placeOrder();
 
@@ -167,8 +171,8 @@ class SmsConsentTaskTest extends TestCase
     {
         $this->prepareCart(self::NL_ADDRESS, false);
         $session = $this->om()->get(SmsConsentSession::class);
-        $session->setMarketingConsent(true);
-        $session->setMarketingTelephone('0612345678');
+        $session->setMarketingConsent($this->getQuoteId(), true);
+        $session->setMarketingTelephone($this->getQuoteId(), '0612345678');
 
         $this->assertOrderIsStopped('international format');
     }
@@ -180,7 +184,7 @@ class SmsConsentTaskTest extends TestCase
     public function testEmptyMobileNumberStopsTheOrder(): void
     {
         $this->prepareCart(self::NL_ADDRESS, false);
-        $this->om()->get(SmsConsentSession::class)->setMarketingConsent(true);
+        $this->om()->get(SmsConsentSession::class)->setMarketingConsent($this->getQuoteId(), true);
 
         $this->assertOrderIsStopped('Please enter your mobile number');
     }
@@ -194,16 +198,16 @@ class SmsConsentTaskTest extends TestCase
     {
         $this->prepareCart(self::US_ADDRESS);
         $session = $this->om()->get(SmsConsentSession::class);
-        $session->setTransactionalConsent(true);
-        $session->setMarketingConsent(true);
-        $session->setMarketingTelephone('+13340000000');
+        $session->setTransactionalConsent($this->getQuoteId(), true);
+        $session->setMarketingConsent($this->getQuoteId(), true);
+        $session->setMarketingTelephone($this->getQuoteId(), '+13340000000');
 
         $this->placeOrder();
 
         $checkoutSession = $this->om()->get(CheckoutSession::class);
-        $this->assertFalse($session->getTransactionalConsent());
-        $this->assertFalse($session->getMarketingConsent());
-        $this->assertSame('', $session->getMarketingTelephone());
+        $this->assertFalse($session->getTransactionalConsent($this->getQuoteId()));
+        $this->assertFalse($session->getMarketingConsent($this->getQuoteId()));
+        $this->assertSame('', $session->getMarketingTelephone($this->getQuoteId()));
         $this->assertNull($checkoutSession->getData(SmsConsentSession::UPSTREAM_TRANSACTIONAL_CONSENT));
         $this->assertNull($checkoutSession->getData(SmsConsentSession::UPSTREAM_MARKETING_CONSENT));
         $this->assertNull($checkoutSession->getData(SmsConsentSession::UPSTREAM_MARKETING_TELEPHONE));
@@ -218,8 +222,8 @@ class SmsConsentTaskTest extends TestCase
     {
         $this->prepareCart(self::US_ADDRESS);
         $session = $this->om()->get(SmsConsentSession::class);
-        $session->setMarketingConsent(true);
-        $session->setMarketingTelephone('+13340000000');
+        $session->setMarketingConsent($this->getQuoteId(), true);
+        $session->setMarketingTelephone($this->getQuoteId(), '+13340000000');
 
         $orderId = $this->placeOrder();
 
@@ -235,14 +239,43 @@ class SmsConsentTaskTest extends TestCase
         $this->prepareCart(self::US_ADDRESS, false);
         $config = $this->createMock(SmsConsentConfig::class);
         $config->method('isAvailable')->willReturn(false);
-        $this->om()->get(SmsConsentSession::class)->setTransactionalConsent(true);
+        $this->om()->get(SmsConsentSession::class)->setTransactionalConsent($this->getQuoteId(), true);
 
         $task = $this->om()->create(SmsConsentTask::class, ['config' => $config]);
         $task->beforePlaceOrder($this->getQuote());
+        $this->runObserver(ApplySmsConsentObserver::class, $this->getQuote());
 
         $this->assertNull(
             $this->om()->get(CheckoutSession::class)->getData(SmsConsentSession::UPSTREAM_TRANSACTIONAL_CONSENT)
         );
+    }
+
+    #[
+        Config('transactional_sms/consent/enabled', '1', 'store', 'default'),
+        Config('connector_api_credentials/api/enabled', '1', 'store', 'default'),
+        Config('connector_consent/sms/checkout_enabled', '1', 'store', 'default'),
+    ]
+    public function testConsentIsRevokedWhenTheQuoteCannotBeSubmitted(): void
+    {
+        $this->prepareCart(self::US_ADDRESS);
+        $session = $this->om()->get(SmsConsentSession::class);
+        $session->setTransactionalConsent($this->getQuoteId(), true);
+        $session->setMarketingConsent($this->getQuoteId(), true);
+        $session->setMarketingTelephone($this->getQuoteId(), '+13340000000');
+        $quote = $this->getQuote();
+        $checkoutSession = $this->om()->get(CheckoutSession::class);
+
+        $this->om()->get(SmsConsentTask::class)->beforePlaceOrder($quote);
+        $this->assertNull($checkoutSession->getData(SmsConsentSession::UPSTREAM_TRANSACTIONAL_CONSENT));
+
+        $this->runObserver(ApplySmsConsentObserver::class, $quote);
+        $this->assertTrue($checkoutSession->getData(SmsConsentSession::UPSTREAM_TRANSACTIONAL_CONSENT));
+        $this->assertSame('+13340000000', $checkoutSession->getData(SmsConsentSession::UPSTREAM_MARKETING_TELEPHONE));
+
+        $this->runObserver(ClearUpstreamSmsConsentObserver::class, $quote);
+        $this->assertNull($checkoutSession->getData(SmsConsentSession::UPSTREAM_TRANSACTIONAL_CONSENT));
+        $this->assertNull($checkoutSession->getData(SmsConsentSession::UPSTREAM_MARKETING_TELEPHONE));
+        $this->assertTrue($session->getMarketingConsent($this->getQuoteId()));
     }
 
     private function prepareCart(array $address, bool $complete = true): void
@@ -286,6 +319,16 @@ class SmsConsentTaskTest extends TestCase
         $this->assertGreaterThan(0, $orderId);
 
         return $orderId;
+    }
+
+    private function runObserver(string $observerClass, Quote $quote): void
+    {
+        $this->om()->get($observerClass)->execute(new Observer(['event' => new Event(['quote' => $quote])]));
+    }
+
+    private function getQuoteId(): int
+    {
+        return (int)DataFixtureStorageManager::getStorage()->get('cart')->getId();
     }
 
     private function getQuote(): Quote

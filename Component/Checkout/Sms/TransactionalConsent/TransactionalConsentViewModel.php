@@ -27,22 +27,6 @@ class TransactionalConsentViewModel extends CheckoutViewModel
     }
 
     /**
-     * @inheritDoc
-     */
-    public function getFieldLabel(): string
-    {
-        return 'Transactional SMS consent';
-    }
-
-    /**
-     * @inheritDoc
-     */
-    public function showFieldLabel(): bool
-    {
-        return false;
-    }
-
-    /**
      * Get the consent text configured in Dotdigital
      *
      * @return string

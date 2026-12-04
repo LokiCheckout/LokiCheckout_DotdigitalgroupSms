@@ -23,6 +23,7 @@ class MobileNumberValidatorTest extends TestCase
             'only whitespace is left to the required check' => ['  ', true, true],
             'null is left to the required check' => [null, true, true],
             'array' => [['+31612345678'], false, false],
+            'integer' => [31612345678, false, true],
         ];
     }
 
@@ -40,6 +41,13 @@ class MobileNumberValidatorTest extends TestCase
         $this->assertCount(1, $result);
     }
 
+    public function testInvalidTypeGetsTheGenericErrorMessage(): void
+    {
+        $result = $this->getValidator(true)->validate(['+31612345678']);
+
+        $this->assertSame(['Please enter a valid mobile number with 7 to 15 digits, for example 2025550123.'], $result);
+    }
+
     public function testErrorMessageAsksForInternationalFormat(): void
     {
         $result = $this->getValidator(true)->validate('0612345678');
@@ -53,7 +61,7 @@ class MobileNumberValidatorTest extends TestCase
         $config = $this->createMock(SmsConsentConfig::class);
         $config->method('isPhoneNumberValidationEnabled')->with(5)->willReturn($international);
         $store = $this->createMock(StoreInterface::class);
-        $store->method('getId')->willReturn(5);
+        $store->method('getId')->willReturn('5');
         $storeManager = $this->createMock(StoreManagerInterface::class);
         $storeManager->method('getStore')->willReturn($store);
 

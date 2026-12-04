@@ -15,7 +15,7 @@ class TransactionalConsentRepository extends ComponentRepository
      */
     public function getValue(): mixed
     {
-        return $this->getContext()->getSmsConsentSession()->getTransactionalConsent();
+        return $this->getContext()->getSmsConsentSession()->getTransactionalConsent($this->getContext()->getQuoteId());
     }
 
     /**
@@ -24,6 +24,7 @@ class TransactionalConsentRepository extends ComponentRepository
     public function saveValue(mixed $value): void
     {
         $consent = (bool)filter_var($value, FILTER_VALIDATE_BOOLEAN);
-        $this->getContext()->getSmsConsentSession()->setTransactionalConsent($consent);
+        $context = $this->getContext();
+        $context->getSmsConsentSession()->setTransactionalConsent($context->getQuoteId(), $consent);
     }
 }

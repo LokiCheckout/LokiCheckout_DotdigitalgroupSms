@@ -12,11 +12,6 @@ use LokiCheckout\DotdigitalgroupSms\Component\Checkout\Sms\SmsConsentContext;
 class MarketingTelephoneViewModel extends CheckoutViewModel
 {
     /**
-     * @var bool
-     */
-    protected bool $isRequiredByDefault = true;
-
-    /**
      * Only render the mobile number when the shopper signs up for SMS marketing
      *
      * @return bool
@@ -32,7 +27,7 @@ class MarketingTelephoneViewModel extends CheckoutViewModel
             return false;
         }
 
-        return $this->getContext()->getSmsConsentSession()->getMarketingConsent();
+        return $this->getContext()->getSmsConsentSession()->getMarketingConsent((int)$quote->getId());
     }
 
     /**
@@ -52,18 +47,16 @@ class MarketingTelephoneViewModel extends CheckoutViewModel
     }
 
     /**
-     * @inheritDoc
+     * Explain the expected format of the mobile number before it is entered
+     *
+     * @return string
      */
-    public function getFieldLabel(): string
+    public function getComment(): string
     {
-        return 'Mobile number for SMS marketing';
-    }
+        $context = $this->getContext();
+        $storeId = (int)$context->getCheckoutState()->getQuote()->getStoreId();
+        $international = $context->getSmsConsentConfig()->isPhoneNumberValidationEnabled($storeId);
 
-    /**
-     * @inheritDoc
-     */
-    public function getInputType(): string
-    {
-        return 'tel';
+        return $context->getMobileNumber()->getHint($international);
     }
 }

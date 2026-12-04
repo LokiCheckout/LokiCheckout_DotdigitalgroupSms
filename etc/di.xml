@@ -28,6 +28,7 @@
                 <item name="consentVisibility" xsi:type="object">LokiCheckout\DotdigitalgroupSms\Model\ConsentVisibility\Proxy</item>
                 <item name="smsConsentSession" xsi:type="object">LokiCheckout\DotdigitalgroupSms\Model\SmsConsentSession\Proxy</item>
                 <item name="marketingConsent" xsi:type="object">Dotdigitalgroup\Sms\ViewModel\Customer\Account\MarketingConsent\Proxy</item>
+                <item name="mobileNumber" xsi:type="object">LokiCheckout\DotdigitalgroupSms\Util\MobileNumber</item>
             </argument>
         </arguments>
     </type>

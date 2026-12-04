@@ -46,6 +46,16 @@ class MobileNumberTest extends TestCase
         ];
     }
 
+    public function testMessagesExplainTheFormat(): void
+    {
+        $mobileNumber = new MobileNumber();
+
+        $this->assertStringContainsString('+14155550123', $mobileNumber->getErrorMessage(true));
+        $this->assertStringContainsString('7 to 15 digits', $mobileNumber->getErrorMessage(false));
+        $this->assertStringContainsString('country code', $mobileNumber->getHint(true));
+        $this->assertSame('', $mobileNumber->getHint(false));
+    }
+
     #[DataProvider('getNumbers')]
     public function testIsValid(string $number, bool $validInternational, bool $validLenient): void
     {

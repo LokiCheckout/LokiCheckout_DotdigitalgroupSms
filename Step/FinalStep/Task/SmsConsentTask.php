@@ -8,7 +8,6 @@ use LokiCheckout\DotdigitalgroupSms\Config\SmsConsentConfig;
 use LokiCheckout\DotdigitalgroupSms\Model\ConsentVisibility;
 use LokiCheckout\DotdigitalgroupSms\Model\SmsConsentSession;
 use LokiCheckout\DotdigitalgroupSms\Util\MobileNumber;
-use LokiCheckout\DotdigitalgroupSms\Validator\MobileNumberValidator;
 use Magento\Framework\Message\ManagerInterface;
 use Magento\Framework\UrlFactory;
 use Magento\Quote\Model\Quote;
@@ -20,7 +19,6 @@ class SmsConsentTask implements TaskInterface
      * @param ConsentVisibility $consentVisibility
      * @param SmsConsentSession $smsConsentSession
      * @param MobileNumber $mobileNumber
-     * @param MobileNumberValidator $mobileNumberValidator
      * @param ManagerInterface $messageManager
      * @param UrlFactory $urlFactory
      */
@@ -29,14 +27,13 @@ class SmsConsentTask implements TaskInterface
         private readonly ConsentVisibility $consentVisibility,
         private readonly SmsConsentSession $smsConsentSession,
         private readonly MobileNumber $mobileNumber,
-        private readonly MobileNumberValidator $mobileNumberValidator,
         private readonly ManagerInterface $messageManager,
         private readonly UrlFactory $urlFactory,
     ) {
     }
 
     /**
-     * Hand the SMS consent of the shopper over to the Dotdigital SMS observers
+     * Prepare the SMS consent of the shopper for Dotdigital, or stop when the mobile number is invalid
      *
      * @param Quote $quote
      * @return void
@@ -44,22 +41,23 @@ class SmsConsentTask implements TaskInterface
      */
     public function beforePlaceOrder(Quote $quote): void
     {
+        $quoteId = (int)$quote->getId();
         if (false === $this->config->isAvailable()) {
             return;
         }
 
         $transactionalConsent = null;
         if ($this->consentVisibility->isTransactionalConsentVisible($quote)) {
-            $transactionalConsent = $this->smsConsentSession->getTransactionalConsent();
+            $transactionalConsent = $this->smsConsentSession->getTransactionalConsent($quoteId);
         }
 
         $marketingTelephone = null;
         if ($this->consentVisibility->isMarketingConsentVisible($quote)
-            && $this->smsConsentSession->getMarketingConsent()) {
-            $marketingTelephone = $this->getValidMarketingTelephone((int)$quote->getStoreId());
+            && $this->smsConsentSession->getMarketingConsent($quoteId)) {
+            $marketingTelephone = $this->getValidMarketingTelephone($quoteId, (int)$quote->getStoreId());
         }
 
-        $this->smsConsentSession->applyToUpstream($transactionalConsent, $marketingTelephone);
+        $this->smsConsentSession->prepareUpstream($quoteId, $transactionalConsent, $marketingTelephone);
     }
 
     /**
@@ -76,20 +74,21 @@ class SmsConsentTask implements TaskInterface
     /**
      * Get the normalized mobile number for SMS marketing, or stop placing the order when it is not valid
      *
+     * @param int $quoteId
      * @param int $storeId
      * @return string
      * @throws RedirectException
      */
-    private function getValidMarketingTelephone(int $storeId): string
+    private function getValidMarketingTelephone(int $quoteId, int $storeId): string
     {
-        $telephone = $this->mobileNumber->normalize($this->smsConsentSession->getMarketingTelephone());
+        $telephone = $this->mobileNumber->normalize($this->smsConsentSession->getMarketingTelephone($quoteId));
         if ($telephone === '') {
             $this->stop((string)__('Please enter your mobile number to sign up for SMS marketing.'));
         }
 
         $international = $this->config->isPhoneNumberValidationEnabled($storeId);
         if (false === $this->mobileNumber->isValid($telephone, $international)) {
-            $this->stop($this->mobileNumberValidator->getErrorMessage($international));
+            $this->stop($this->mobileNumber->getErrorMessage($international));
         }
 
         return $telephone;

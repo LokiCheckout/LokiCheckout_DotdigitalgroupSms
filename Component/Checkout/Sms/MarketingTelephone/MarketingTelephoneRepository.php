@@ -15,7 +15,7 @@ class MarketingTelephoneRepository extends ComponentRepository
      */
     public function getValue(): mixed
     {
-        return $this->getContext()->getSmsConsentSession()->getMarketingTelephone();
+        return $this->getContext()->getSmsConsentSession()->getMarketingTelephone($this->getContext()->getQuoteId());
     }
 
     /**
@@ -24,7 +24,8 @@ class MarketingTelephoneRepository extends ComponentRepository
     public function saveValue(mixed $value): void
     {
         $telephone = is_scalar($value) ? trim((string)$value, " \f\n\r\t\v\x00") : '';
-        $this->getContext()->getSmsConsentSession()->setMarketingTelephone($telephone);
+        $context = $this->getContext();
+        $context->getSmsConsentSession()->setMarketingTelephone($context->getQuoteId(), $telephone);
     }
 
     /**

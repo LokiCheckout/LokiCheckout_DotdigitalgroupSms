@@ -5,4 +5,5 @@
 "Mobile number for SMS marketing","Mobile number for SMS marketing"
 "Please enter your mobile number to sign up for SMS marketing.","Please enter your mobile number to sign up for SMS marketing."
 "Please enter a valid mobile number in international format, for example +14155550123.","Please enter a valid mobile number in international format, for example +14155550123."
-"Please enter a valid mobile number.","Please enter a valid mobile number."
+"Please enter a valid mobile number with 7 to 15 digits, for example 2025550123.","Please enter a valid mobile number with 7 to 15 digits, for example 2025550123."
+"Include the country code, for example +14155550123.","Include the country code, for example +14155550123."

@@ -15,7 +15,7 @@ class MarketingConsentRepository extends ComponentRepository
      */
     public function getValue(): mixed
     {
-        return $this->getContext()->getSmsConsentSession()->getMarketingConsent();
+        return $this->getContext()->getSmsConsentSession()->getMarketingConsent($this->getContext()->getQuoteId());
     }
 
     /**
@@ -24,6 +24,6 @@ class MarketingConsentRepository extends ComponentRepository
     public function saveValue(mixed $value): void
     {
         $consent = (bool)filter_var($value, FILTER_VALIDATE_BOOLEAN);
-        $this->getContext()->getSmsConsentSession()->setMarketingConsent($consent);
+        $this->getContext()->getSmsConsentSession()->setMarketingConsent($this->getContext()->getQuoteId(), $consent);
     }
 }

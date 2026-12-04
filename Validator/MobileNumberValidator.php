@@ -36,7 +36,7 @@ class MobileNumberValidator implements ValidatorInterface
         }
 
         if (false === is_string($value) && false === is_int($value)) {
-            return [$this->getErrorMessage(false)];
+            return [$this->mobileNumber->getErrorMessage(false)];
         }
 
         $value = (string)$value;
@@ -50,21 +50,6 @@ class MobileNumberValidator implements ValidatorInterface
             return true;
         }
 
-        return [$this->getErrorMessage($international)];
-    }
-
-    /**
-     * Get the error message for an invalid mobile number
-     *
-     * @param bool $international
-     * @return string
-     */
-    public function getErrorMessage(bool $international): string
-    {
-        if ($international) {
-            return (string)__('Please enter a valid mobile number in international format, for example +14155550123.');
-        }
-
-        return (string)__('Please enter a valid mobile number.');
+        return [$this->mobileNumber->getErrorMessage($international)];
     }
 }

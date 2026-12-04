@@ -28,16 +28,50 @@ class SmsConsentSessionTest extends TestCase
 
             foreach ($transactionalChoices as $index => $transactionalConsent) {
                 $telephone = $telephones[$index];
-                $session->applyToUpstream($transactionalConsent, $telephone);
+                $session->prepareUpstream(7, $transactionalConsent, $telephone);
+                $session->applyToUpstream(7);
 
                 $signedUp = $telephone !== null && $telephone !== '';
                 $upstreamConsent = $data->getData(SmsConsentSession::UPSTREAM_MARKETING_CONSENT);
                 $upstreamTelephone = $data->getData(SmsConsentSession::UPSTREAM_MARKETING_TELEPHONE);
                 $upstreamTransactional = $data->getData(SmsConsentSession::UPSTREAM_TRANSACTIONAL_CONSENT);
-                $this->assertSame($signedUp, $upstreamConsent);
+                $this->assertSame($signedUp ? true : null, $upstreamConsent);
                 $this->assertSame($signedUp ? $telephone : null, $upstreamTelephone);
                 $this->assertSame($transactionalConsent, $upstreamTransactional);
             }
+        });
+    }
+
+    public function testChoicesNeverCrossQuotes(): void
+    {
+        $this->forAll(
+            Generators::choose(1, 1000),
+            Generators::choose(1, 1000),
+            Generators::bool(),
+            Generators::bool(),
+            $this->characters('+', ...range('0', '9'))
+        )->then(function (
+            int $quoteId,
+            int $otherQuoteId,
+            bool $transactional,
+            bool $marketing,
+            string $telephone
+        ): void {
+            if ($quoteId === $otherQuoteId) {
+                return;
+            }
+
+            $session = $this->getSmsConsentSession(new DataObject());
+            $session->setTransactionalConsent($quoteId, $transactional);
+            $session->setMarketingConsent($quoteId, $marketing);
+            $session->setMarketingTelephone($quoteId, $telephone);
+
+            $this->assertFalse($session->getTransactionalConsent($otherQuoteId));
+            $this->assertFalse($session->getMarketingConsent($otherQuoteId));
+            $this->assertSame('', $session->getMarketingTelephone($otherQuoteId));
+            $this->assertSame($transactional, $session->getTransactionalConsent($quoteId));
+            $this->assertSame($marketing, $session->getMarketingConsent($quoteId));
+            $this->assertSame($telephone, $session->getMarketingTelephone($quoteId));
         });
     }
 
@@ -48,23 +82,24 @@ class SmsConsentSessionTest extends TestCase
             Generators::bool(),
             $this->characters('+', ...range('0', '9')),
             Generators::bool()
-        )
-            ->then(function (bool $transactional, bool $marketing, string $telephone, bool $applied): void {
-                $data = new DataObject(['unrelated' => 'value']);
-                $session = $this->getSmsConsentSession($data);
-                $session->setTransactionalConsent($transactional);
-                $session->setMarketingConsent($marketing);
-                $session->setMarketingTelephone($telephone);
-                if ($applied) {
-                    $session->applyToUpstream($transactional, $telephone);
-                }
+        )->then(function (bool $transactional, bool $marketing, string $telephone, bool $handedOver): void {
+            $data = new DataObject(['unrelated' => 'value']);
+            $session = $this->getSmsConsentSession($data);
+            $session->setTransactionalConsent(3, $transactional);
+            $session->setMarketingConsent(3, $marketing);
+            $session->setMarketingTelephone(3, $telephone);
+            $session->prepareUpstream(3, $transactional, $telephone);
+            if ($handedOver) {
+                $session->applyToUpstream(3);
+            }
 
-                $session->clear();
+            $session->clear();
+            $session->applyToUpstream(3);
 
-                $this->assertSame(['unrelated' => 'value'], $data->getData());
-                $this->assertFalse($session->getTransactionalConsent());
-                $this->assertFalse($session->getMarketingConsent());
-            });
+            $this->assertSame(['unrelated' => 'value'], $data->getData());
+            $this->assertFalse($session->getTransactionalConsent(3));
+            $this->assertFalse($session->getMarketingConsent(3));
+        });
     }
 
     private function getSmsConsentSession(DataObject $data): SmsConsentSession

@@ -27,22 +27,6 @@ class MarketingConsentViewModel extends CheckoutViewModel
     }
 
     /**
-     * @inheritDoc
-     */
-    public function getFieldLabel(): string
-    {
-        return 'SMS marketing';
-    }
-
-    /**
-     * @inheritDoc
-     */
-    public function showFieldLabel(): bool
-    {
-        return false;
-    }
-
-    /**
      * Get the sign up text configured in Dotdigital
      *
      * @return string
