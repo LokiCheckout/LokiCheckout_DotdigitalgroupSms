@@ -6,6 +6,11 @@
             template="Loki_FieldComponents::form/field.phtml">
             <arguments>
                 <argument name="field_type" xsi:type="string">checkbox</argument>
+                <argument name="field_label" xsi:type="string" translate="true">Transactional SMS consent</argument>
+                <argument name="show_field_label" xsi:type="boolean">false</argument>
+                <argument name="field_attributes" xsi:type="array">
+                    <item name="aria-label" xsi:type="boolean">false</item>
+                </argument>
             </arguments>
         </block>
 
@@ -14,6 +19,11 @@
             template="Loki_FieldComponents::form/field.phtml">
             <arguments>
                 <argument name="field_type" xsi:type="string">checkbox</argument>
+                <argument name="field_label" xsi:type="string" translate="true">SMS marketing</argument>
+                <argument name="show_field_label" xsi:type="boolean">false</argument>
+                <argument name="field_attributes" xsi:type="array">
+                    <item name="aria-label" xsi:type="boolean">false</item>
+                </argument>
             </arguments>
         </block>
 
@@ -21,6 +31,9 @@
             name="loki-checkout.dotdigital-sms.marketing-telephone" as="dotdigital-sms-marketing-telephone"
             template="Loki_FieldComponents::form/field.phtml">
             <arguments>
+                <argument name="field_label" xsi:type="string" translate="true">Mobile number for SMS marketing</argument>
+                <argument name="input_type" xsi:type="string">tel</argument>
+                <argument name="required" xsi:type="boolean">true</argument>
                 <argument name="autocomplete" xsi:type="string">tel</argument>
                 <argument name="field_attributes" xsi:type="array">
                     <item name="inputmode" xsi:type="string">tel</item>

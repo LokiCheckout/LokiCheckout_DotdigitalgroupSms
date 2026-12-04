@@ -56,6 +56,7 @@ test.describe('LokiCheckout_DotdigitalgroupSms SMS consent', () => {
             await expect(checkbox).toBeVisible();
             await expect(checkbox).not.toBeChecked();
             await expect(smsConsent.getLabel(checkbox)).toContainText(TRANSACTIONAL_CONSENT_TEXT);
+            await expect(checkbox).toHaveAccessibleName(TRANSACTIONAL_CONSENT_TEXT);
 
             await new Field(page as any, SmsConsent.TRANSACTIONAL_CONSENT).fill(true);
             await expect(checkbox).toBeChecked();
@@ -82,6 +83,7 @@ test.describe('LokiCheckout_DotdigitalgroupSms SMS consent', () => {
             await expect(checkbox).toBeVisible();
             await expect(checkbox).not.toBeChecked();
             await expect(smsConsent.getLabel(checkbox)).toContainText(MARKETING_SIGNUP_TEXT);
+            await expect(checkbox).toHaveAccessibleName(MARKETING_SIGNUP_TEXT);
             await expect(smsConsent.getComponent(SmsConsent.MARKETING_CONSENT)).toContainText(MARKETING_CONSENT_TEXT);
             await expect(smsConsent.getMarketingTelephone()).toHaveCount(0);
 
@@ -90,6 +92,8 @@ test.describe('LokiCheckout_DotdigitalgroupSms SMS consent', () => {
             await expect(telephone).toBeVisible();
             await expect(telephone).toHaveValue('');
             await expect(telephone).toHaveAttribute('required', '');
+            await expect(telephone).toHaveAccessibleName('Mobile number for SMS marketing');
+            await expect(smsConsent.getComponent(SmsConsent.MARKETING_TELEPHONE)).toContainText('Include the country code');
 
             await new Field(page as any, SmsConsent.MARKETING_TELEPHONE).fill('0612345678');
             await expect(smsConsent.getComponent(SmsConsent.MARKETING_TELEPHONE)).toContainText('international format');
