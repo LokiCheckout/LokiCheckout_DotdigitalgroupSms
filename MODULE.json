@@ -69,7 +69,7 @@
     "tests": {
         "unit": 32,
         "integration": 33,
-        "functional": 1
+        "functional": 9
     },
     "module_name": "LokiCheckout_DotdigitalgroupSms",
     "composer_name": "loki-checkout/magento2-dotdigitalgroup-sms",
