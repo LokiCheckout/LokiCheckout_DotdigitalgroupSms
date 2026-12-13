@@ -23,8 +23,8 @@ class MarketingTelephoneRepository extends ComponentRepository
      */
     public function saveValue(mixed $value): void
     {
-        $telephone = is_scalar($value) ? trim((string)$value, " \f\n\r\t\v\x00") : '';
         $context = $this->getContext();
+        $telephone = is_scalar($value) ? $context->getMobileNumber()->normalize((string)$value) : '';
         $context->getSmsConsentSession()->setMarketingTelephone($context->getQuoteId(), $telephone);
     }
 

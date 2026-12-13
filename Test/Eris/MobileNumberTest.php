@@ -23,6 +23,15 @@ class MobileNumberTest extends TestCase
             });
     }
 
+    public function testSeparatorOnlyInputNormalizesToEmpty(): void
+    {
+        $mobileNumber = new MobileNumber();
+        $this->forAll(Generators::vector(20, Generators::elements(' ', '-', '.', '/', '(', ')', "\t")))
+            ->then(function (array $separators) use ($mobileNumber): void {
+                $this->assertSame('', $mobileNumber->normalize(implode('', $separators)));
+            });
+    }
+
     public function testSeparatorsDoNotChangeAnInternationalNumber(): void
     {
         $mobileNumber = new MobileNumber();
