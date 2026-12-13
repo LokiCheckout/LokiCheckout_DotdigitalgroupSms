@@ -4,6 +4,7 @@ namespace LokiCheckout\DotdigitalgroupSms\Validator;
 
 use Loki\Components\Component\ComponentInterface;
 use Loki\Components\Validator\ValidatorInterface;
+use LokiCheckout\DotdigitalgroupSms\Component\Checkout\Sms\SmsConsentContext;
 use LokiCheckout\DotdigitalgroupSms\Config\SmsConsentConfig;
 use LokiCheckout\DotdigitalgroupSms\Util\MobileNumber;
 use Magento\Store\Model\StoreManagerInterface;
@@ -44,7 +45,10 @@ class MobileNumberValidator implements ValidatorInterface
             return true;
         }
 
-        $storeId = (int)$this->storeManager->getStore()->getId();
+        $context = $component?->getContext();
+        $storeId = $context instanceof SmsConsentContext
+            ? (int)$context->getCheckoutState()->getQuote()->getStoreId()
+            : (int)$this->storeManager->getStore()->getId();
         $international = $this->config->isPhoneNumberValidationEnabled($storeId);
         if ($this->mobileNumber->isValid($value, $international)) {
             return true;

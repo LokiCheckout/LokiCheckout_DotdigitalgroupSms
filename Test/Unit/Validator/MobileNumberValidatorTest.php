@@ -2,9 +2,13 @@
 
 namespace LokiCheckout\DotdigitalgroupSms\Test\Unit\Validator;
 
+use Loki\Components\Component\ComponentInterface;
+use LokiCheckout\Core\ViewModel\CheckoutState;
+use LokiCheckout\DotdigitalgroupSms\Component\Checkout\Sms\SmsConsentContext;
 use LokiCheckout\DotdigitalgroupSms\Config\SmsConsentConfig;
 use LokiCheckout\DotdigitalgroupSms\Util\MobileNumber;
 use LokiCheckout\DotdigitalgroupSms\Validator\MobileNumberValidator;
+use Magento\Quote\Model\Quote;
 use Magento\Store\Api\Data\StoreInterface;
 use Magento\Store\Model\StoreManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -56,13 +60,27 @@ class MobileNumberValidatorTest extends TestCase
         $this->assertStringContainsString('international format', (string)$result[0]);
     }
 
-    private function getValidator(bool $international): MobileNumberValidator
+    public function testQuoteStoreTakesPrecedenceOverCurrentStore(): void
+    {
+        $quote = $this->createStub(Quote::class);
+        $quote->method('getStoreId')->willReturn(7);
+        $state = $this->createStub(CheckoutState::class);
+        $state->method('getQuote')->willReturn($quote);
+        $component = $this->createStub(ComponentInterface::class);
+        $component->method('getContext')->willReturn(new SmsConsentContext(dependencies: ['checkoutState' => $state]));
+
+        $result = $this->getValidator(true, 7)->validate('0612345678', $component);
+
+        $this->assertIsArray($result);
+    }
+
+    private function getValidator(bool $international, int $storeId = 5): MobileNumberValidator
     {
         $config = $this->createMock(SmsConsentConfig::class);
-        $config->method('isPhoneNumberValidationEnabled')->with(5)->willReturn($international);
-        $store = $this->createMock(StoreInterface::class);
+        $config->method('isPhoneNumberValidationEnabled')->with($storeId)->willReturn($international);
+        $store = $this->createStub(StoreInterface::class);
         $store->method('getId')->willReturn('5');
-        $storeManager = $this->createMock(StoreManagerInterface::class);
+        $storeManager = $this->createStub(StoreManagerInterface::class);
         $storeManager->method('getStore')->willReturn($store);
 
         return new MobileNumberValidator($config, new MobileNumber(), $storeManager);
